@@ -1,563 +1,808 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>初音绿 · 番剧管理</title>
-<style>
-  :root {
-    --miku: #39C5BB;
-    --miku-dark: #2aa89f;
-    --miku-soft: rgba(57, 197, 187, 0.12);
-    --bg: #f5fbfa;
-    --card: #ffffff;
-    --text: #1e2a28;
-    --muted: #6b7c78;
-    --border: #d9ece9;
-    --danger: #e05c6e;
-    --radius: 12px;
-  }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>lowell · 番剧</title>
+  <!-- Vue 3 -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <style>
+    /* ===== 绿色主题变量 ===== */
+    :root {
+      --green-900: #1b5e20;
+      --green-800: #2e7d32;
+      --green-700: #388e3c;
+      --green-600: #43a047;
+      --green-500: #4caf50;
+      --green-100: #c8e6c9;
+      --green-50:  #e8f5e9;
+      --ink:       #1f2937;
+      --muted:     #6b7280;
+      --line:      #e5e7eb;
+      --bg:        #f6faf7;
+      --white:     #ffffff;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+      --shadow-md: 0 8px 24px rgba(46,125,50,.12);
+      --shadow-lg: 0 16px 40px rgba(46,125,50,.18);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-  body {
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-    line-height: 1.6;
-  }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
 
-  header {
-    background: var(--miku);
-    color: #fff;
-    padding: 20px 24px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px;
-  }
+    /* ===== 顶部导航 ===== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255,255,255,.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 22px;
+      color: var(--green-800);
+      letter-spacing: -.4px;
+    }
+    .logo-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--green-500), var(--green-800));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 900;
+    }
+    .nav-actions { display: flex; gap: 10px; align-items: center; }
 
-  header h1 {
-    font-size: 1.35rem;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-  }
+    /* ===== 按钮 ===== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all .2s ease;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: var(--green-700);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(46,125,50,.25);
+    }
+    .btn-primary:hover { background: var(--green-800); box-shadow: 0 6px 20px rgba(46,125,50,.35); transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--green-800);
+      border-color: var(--green-100);
+    }
+    .btn-ghost:hover { background: var(--green-50); border-color: var(--green-500); }
+    .btn-sm { padding: 6px 14px; font-size: 13px; }
+    .btn-icon {
+      width: 36px; height: 36px;
+      padding: 0;
+      border-radius: 50%;
+      background: var(--green-50);
+      color: var(--green-800);
+      border: none;
+    }
+    .btn-icon:hover { background: var(--green-100); }
 
-  header h1 span {
-    opacity: 0.85;
-    font-weight: 400;
-    font-size: 0.9rem;
-    margin-left: 8px;
-  }
+    /* ===== 主容器 ===== */
+    .container { max-width: 1200px; margin: 0 auto; padding: 32px 24px 80px; }
 
-  .btn {
-    border: none;
-    border-radius: 8px;
-    padding: 9px 18px;
-    font-size: 0.9rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: opacity 0.15s, transform 0.1s;
-  }
+    /* ===== 筛选栏 ===== */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 28px;
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--white);
+      border: 1px solid var(--line);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all .18s ease;
+      user-select: none;
+    }
+    .tag:hover { border-color: var(--green-500); color: var(--green-800); }
+    .tag.active {
+      background: var(--green-700);
+      border-color: var(--green-700);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(46,125,50,.22);
+    }
+    .tag .count {
+      font-size: 11px;
+      background: rgba(255,255,255,.25);
+      border-radius: 999px;
+      padding: 1px 7px;
+      margin-left: 2px;
+    }
+    .tag.active .count { background: rgba(255,255,255,.3); }
 
-  .btn:active { transform: scale(0.97); }
-  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    /* ===== 番剧网格 ===== */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 22px;
+    }
 
-  .btn-primary { background: #fff; color: var(--miku-dark); }
-  .btn-primary:hover { opacity: 0.9; }
+    .anime-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--line);
+      transition: transform .22s ease, box-shadow .22s ease;
+      cursor: default;
+      display: flex;
+      flex-direction: column;
+    }
+    .anime-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--green-100);
+    }
+    .anime-cover {
+      aspect-ratio: 3/4;
+      background: linear-gradient(135deg, var(--green-50), #d7f0dc);
+      position: relative;
+      overflow: hidden;
+    }
+    .anime-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform .35s ease;
+    }
+    .anime-card:hover .anime-cover img { transform: scale(1.04); }
+    .anime-cover .placeholder {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: var(--green-600);
+      font-size: 13px;
+      font-weight: 500;
+      text-align: center;
+      padding: 12px;
+    }
+    .anime-body { padding: 14px 14px 16px; flex: 1; display: flex; flex-direction: column; }
+    .anime-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.35;
+      margin-bottom: 8px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .anime-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: auto; }
+    .anime-tags .mini-tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--green-50);
+      color: var(--green-800);
+      font-weight: 500;
+    }
 
-  .btn-ghost {
-    background: transparent;
-    color: var(--miku-dark);
-    border: 1.5px solid var(--miku);
-  }
-  .btn-ghost:hover { background: var(--miku-soft); }
+    /* ===== 空状态 ===== */
+    .empty {
+      text-align: center;
+      padding: 80px 20px;
+      color: var(--muted);
+    }
+    .empty-icon { font-size: 48px; margin-bottom: 12px; opacity: .5; }
+    .empty p { font-size: 15px; margin-bottom: 18px; }
 
-  .btn-danger { background: transparent; color: var(--danger); border: 1px solid #f0c0c6; }
-  .btn-danger:hover { background: #fdf0f1; }
+    /* ===== 模态框 ===== */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, .45);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      animation: fadeIn .18s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .modal {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      animation: slideUp .22s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(16px); opacity: .6; } to { transform: translateY(0); opacity: 1; } }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 24px 0;
+    }
+    .modal-head h3 { font-size: 18px; font-weight: 700; }
+    .modal-body { padding: 18px 24px 24px; }
+    .field { margin-bottom: 16px; }
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .field input[type="text"],
+    .field input[type="url"],
+    .field textarea,
+    .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--ink);
+      background: #fbfdfb;
+      transition: border-color .18s, box-shadow .18s;
+      outline: none;
+    }
+    .field input:focus, .field textarea:focus {
+      border-color: var(--green-500);
+      box-shadow: 0 0 0 3px rgba(76,175,80,.15);
+      background: #fff;
+    }
+    .field textarea { resize: vertical; min-height: 80px; }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
 
-  .btn-sm { padding: 5px 12px; font-size: 0.82rem; }
+    /* 图片上传区 */
+    .upload-zone {
+      border: 2px dashed var(--green-100);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color .18s, background .18s;
+      background: var(--green-50);
+    }
+    .upload-zone:hover { border-color: var(--green-500); background: #eef9ef; }
+    .upload-zone input[type="file"] { display: none; }
+    .upload-zone .up-icon { font-size: 24px; margin-bottom: 4px; }
+    .upload-zone p { font-size: 13px; color: var(--muted); }
+    .preview-img {
+      width: 100%;
+      max-height: 180px;
+      object-fit: contain;
+      border-radius: var(--radius-sm);
+      margin-top: 10px;
+      background: #f3f6f3;
+    }
 
-  main {
-    max-width: 1080px;
-    margin: 0 auto;
-    padding: 24px 20px 60px;
-  }
+    /* 标签选择 */
+    .tag-picker { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag-picker .pick {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--white);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all .15s;
+      user-select: none;
+    }
+    .tag-picker .pick:hover { border-color: var(--green-500); }
+    .tag-picker .pick.on {
+      background: var(--green-700);
+      border-color: var(--green-700);
+      color: #fff;
+    }
 
-  .toolbar {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 22px;
-    flex-wrap: wrap;
-  }
+    /* ===== 讨论区 ===== */
+    .discuss-section {
+      margin-top: 56px;
+      padding-top: 32px;
+      border-top: 1px solid var(--line);
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    .section-head h2 {
+      font-size: 20px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-head h2 span { font-size: 14px; font-weight: 500; color: var(--muted); }
 
-  .toolbar input {
-    flex: 1;
-    min-width: 200px;
-    padding: 10px 14px;
-    border: 1.5px solid var(--border);
-    border-radius: 8px;
-    font-size: 0.92rem;
-    background: var(--card);
-    color: var(--text);
-    outline: none;
-    transition: border-color 0.15s;
-  }
+    .post-list { display: flex; flex-direction: column; gap: 14px; }
+    .post {
+      background: var(--white);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--line);
+      padding: 18px 20px;
+      transition: box-shadow .2s;
+    }
+    .post:hover { box-shadow: var(--shadow-sm); }
+    .post-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .avatar {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--green-500), var(--green-800));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .post-meta { flex: 1; min-width: 0; }
+    .post-author { font-size: 14px; font-weight: 600; }
+    .post-time { font-size: 12px; color: var(--muted); }
+    .post-content { font-size: 14px; color: #374151; white-space: pre-wrap; margin-bottom: 10px; }
+    .post-actions { display: flex; gap: 14px; }
+    .post-actions button {
+      background: none;
+      border: none;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: inherit;
+      padding: 0;
+      transition: color .15s;
+    }
+    .post-actions button:hover { color: var(--green-700); }
 
-  .toolbar input:focus { border-color: var(--miku); }
-  .toolbar input::placeholder { color: #a8bbb7; }
+    .reply-list {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .reply { display: flex; gap: 10px; }
+    .reply .avatar { width: 26px; height: 26px; font-size: 11px; }
+    .reply-body { flex: 1; }
+    .reply-author { font-size: 13px; font-weight: 600; }
+    .reply-text { font-size: 13px; color: #4b5563; }
+    .reply-form {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .reply-form input {
+      flex: 1;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+    }
+    .reply-form input:focus { border-color: var(--green-500); }
 
-  .count {
-    font-size: 0.85rem;
-    color: var(--muted);
-    white-space: nowrap;
-  }
-
-  /* 网格 */
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 16px;
-  }
-
-  .card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 18px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    transition: box-shadow 0.18s, border-color 0.18s;
-    border-left: 4px solid var(--miku);
-  }
-
-  .card:hover {
-    box-shadow: 0 4px 18px rgba(57, 197, 187, 0.15);
-    border-color: var(--miku);
-  }
-
-  .card-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 8px;
-  }
-
-  .card-title {
-    font-size: 1.02rem;
-    font-weight: 700;
-    line-height: 1.4;
-    word-break: break-word;
-  }
-
-  .card-title .year {
-    font-weight: 400;
-    color: var(--muted);
-    font-size: 0.85rem;
-    margin-left: 6px;
-  }
-
-  .status-badge {
-    font-size: 0.72rem;
-    font-weight: 600;
-    padding: 2px 9px;
-    border-radius: 20px;
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-
-  .status-在看 { background: var(--miku-soft); color: var(--miku-dark); }
-  .status-想看 { background: #f0f4f8; color: #5a6b80; }
-  .status-看过 { background: #eef6ee; color: #4a7c4a; }
-  .status-搁置 { background: #fdf6e8; color: #9a7b3c; }
-
-  .card-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    font-size: 0.8rem;
-    color: var(--muted);
-  }
-
-  .card-meta span {
-    background: #f6faf9;
-    padding: 1px 8px;
-    border-radius: 5px;
-  }
-
-  .card-actions {
-    display: flex;
-    gap: 8px;
-    margin-top: auto;
-    padding-top: 6px;
-  }
-
-  .empty {
-    grid-column: 1 / -1;
-    text-align: center;
-    padding: 60px 20px;
-    color: var(--muted);
-    background: var(--card);
-    border: 1px dashed var(--border);
-    border-radius: var(--radius);
-  }
-
-  .empty strong { color: var(--miku-dark); }
-
-  /* 模态框 */
-  .modal-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(20, 35, 32, 0.45);
-    backdrop-filter: blur(3px);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    z-index: 100;
-  }
-
-  .modal-overlay.open { display: flex; }
-
-  .modal {
-    background: var(--card);
-    border-radius: 16px;
-    width: 100%;
-    max-width: 460px;
-    max-height: 90vh;
-    overflow-y: auto;
-    padding: 24px;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
-    border-top: 5px solid var(--miku);
-  }
-
-  .modal h2 {
-    font-size: 1.1rem;
-    margin-bottom: 18px;
-    color: var(--miku-dark);
-  }
-
-  .field { margin-bottom: 14px; }
-
-  .field label {
-    display: block;
-    font-size: 0.82rem;
-    font-weight: 600;
-    margin-bottom: 5px;
-    color: var(--muted);
-  }
-
-  .field input,
-  .field select,
-  .field textarea {
-    width: 100%;
-    padding: 9px 12px;
-    border: 1.5px solid var(--border);
-    border-radius: 8px;
-    font-size: 0.9rem;
-    font-family: inherit;
-    background: #fbfefd;
-    color: var(--text);
-    outline: none;
-    transition: border-color 0.15s;
-  }
-
-  .field input:focus,
-  .field select:focus,
-  .field textarea:focus { border-color: var(--miku); }
-
-  .field textarea { resize: vertical; min-height: 72px; }
-
-  .field-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-  }
-
-  .modal-footer {
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-    margin-top: 20px;
-    padding-top: 16px;
-    border-top: 1px solid var(--border);
-  }
-
-  @media (max-width: 520px) {
-    header { padding: 16px; }
-    main { padding: 18px 14px 50px; }
-    .grid { grid-template-columns: 1fr 1fr; gap: 10px; }
-    .card { padding: 14px; }
-    .card-title { font-size: 0.92rem; }
-    .card-actions { flex-direction: column; }
-    .field-row { grid-template-columns: 1fr; }
-  }
-</style>
+    /* ===== 响应式 ===== */
+    @media (max-width: 640px) {
+      .container { padding: 20px 14px 60px; }
+      .topbar-inner { padding: 0 14px; height: 56px; }
+      .logo { font-size: 19px; }
+      .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+      .anime-title { font-size: 14px; }
+      .modal { max-width: 100%; }
+    }
+  </style>
 </head>
 <body>
-
-<header>
-  <h1>🎵 番剧管理 <span>Miku Green Edition</span></h1>
-  <button class="btn btn-primary" id="addBtn">+ 添加番剧</button>
-</header>
-
-<main>
-  <div class="toolbar">
-    <input type="search" id="searchInput" placeholder="搜索标题、标签或备注…">
-    <span class="count" id="countLabel"></span>
-  </div>
-
-  <div class="grid" id="grid"></div>
-</main>
-
-<!-- 编辑 / 添加 模态框 -->
-<div class="modal-overlay" id="modalOverlay">
-  <div class="modal">
-    <h2 id="modalTitle">添加番剧</h2>
-    <form id="animeForm">
-      <input type="hidden" id="editId">
-
-      <div class="field">
-        <label for="title">标题 *</label>
-        <input type="text" id="title" required placeholder="例如：葬送的芙莉莲">
-      </div>
-
-      <div class="field-row">
-        <div class="field">
-          <label for="year">年份</label>
-          <input type="number" id="year" placeholder="2024" min="1950" max="2100">
+  <div id="app">
+    <!-- 顶部栏 -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="logo">
+          <div class="logo-mark">L</div>
+          lowell
         </div>
-        <div class="field">
-          <label for="episodes">集数</label>
-          <input type="number" id="episodes" placeholder="28" min="1" max="9999">
+        <div class="nav-actions">
+          <button class="btn btn-primary" @click="openAddModal">＋ 导入番剧</button>
         </div>
       </div>
+    </header>
 
-      <div class="field">
-        <label for="status">状态</label>
-        <select id="status">
-          <option value="在看">在看</option>
-          <option value="想看">想看</option>
-          <option value="看过">看过</option>
-          <option value="搁置">搁置</option>
-        </select>
+    <main class="container">
+      <!-- 标签筛选 -->
+      <div class="filters" v-if="allTags.length">
+        <span
+          class="tag"
+          :class="{ active: activeTag === '' }"
+          @click="activeTag = ''"
+        >
+          全部
+          <span class="count">{{ animeList.length }}</span>
+        </span>
+        <span
+          v-for="tag in allTags"
+          :key="tag"
+          class="tag"
+          :class="{ active: activeTag === tag }"
+          @click="activeTag = tag"
+        >
+          {{ tag }}
+          <span class="count">{{ tagCount(tag) }}</span>
+        </span>
       </div>
 
-      <div class="field">
-        <label for="tags">标签（用逗号分隔）</label>
-        <input type="text" id="tags" placeholder="奇幻, 冒险, 治愈">
-      </div>
-
-      <div class="field">
-        <label for="note">备注</label>
-        <textarea id="note" placeholder="个人向短评或记录…"></textarea>
-      </div>
-
-      <div class="modal-footer">
-        <button type="button" class="btn btn-ghost" id="cancelBtn">取消</button>
-        <button type="submit" class="btn btn-primary" style="background:var(--miku);color:#fff;">保存</button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<script>
-(function () {
-  "use strict";
-
-  const STORAGE_KEY = "miku_bangumi_list_v1";
-
-  // ---------- 数据层 ----------
-  function load() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      return raw ? JSON.parse(raw) : [];
-    } catch {
-      return [];
-    }
-  }
-
-  function save(list) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-  }
-
-  let animeList = load();
-
-  // ---------- DOM ----------
-  const grid = document.getElementById("grid");
-  const countLabel = document.getElementById("countLabel");
-  const searchInput = document.getElementById("searchInput");
-  const modalOverlay = document.getElementById("modalOverlay");
-  const modalTitle = document.getElementById("modalTitle");
-  const form = document.getElementById("animeForm");
-  const editId = document.getElementById("editId");
-  const titleInput = document.getElementById("title");
-  const yearInput = document.getElementById("year");
-  const episodesInput = document.getElementById("episodes");
-  const statusSelect = document.getElementById("status");
-  const tagsInput = document.getElementById("tags");
-  const noteInput = document.getElementById("note");
-
-  // ---------- 渲染 ----------
-  let keyword = "";
-
-  function filtered() {
-    if (!keyword.trim()) return animeList;
-    const k = keyword.trim().toLowerCase();
-    return animeList.filter(a =>
-      (a.title || "").toLowerCase().includes(k) ||
-      (a.tags || []).some(t => t.toLowerCase().includes(k)) ||
-      (a.note || "").toLowerCase().includes(k)
-    );
-  }
-
-  function escapeHtml(s) {
-    return String(s ?? "").replace(/[&<>"']/g, c => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    }[c]));
-  }
-
-  function render() {
-    const list = filtered();
-    countLabel.textContent = `共 ${animeList.length} 部${keyword ? `，筛选出 ${list.length} 部` : ""}`;
-
-    if (!list.length) {
-      grid.innerHTML = `<div class="empty">
-        <p>${animeList.length ? "没有匹配的番剧" : "还没有番剧记录"}</p>
-        <p style="margin-top:8px;font-size:0.9rem;">${
-          animeList.length ? "试试换个关键词" : "点击右上角 <strong>+ 添加番剧</strong> 开始记录"
-        }</p>
-      </div>`;
-      return;
-    }
-
-    grid.innerHTML = list.map(a => `
-      <div class="card" data-id="${a.id}">
-        <div class="card-top">
-          <div class="card-title">
-            ${escapeHtml(a.title)}
-            ${a.year ? `<span class="year">${escapeHtml(a.year)}</span>` : ""}
+      <!-- 番剧网格 -->
+      <div class="grid" v-if="filteredAnime.length">
+        <article class="anime-card" v-for="anime in filteredAnime" :key="anime.id">
+          <div class="anime-cover">
+            <img
+              v-if="anime.image"
+              :src="anime.image"
+              :alt="anime.title"
+              @error="anime.image = ''"
+            />
+            <div v-else class="placeholder">📺<br />暂无封面</div>
           </div>
-          <span class="status-badge status-${escapeHtml(a.status)}">${escapeHtml(a.status)}</span>
+          <div class="anime-body">
+            <h3 class="anime-title">{{ anime.title }}</h3>
+            <div class="anime-tags">
+              <span class="mini-tag" v-for="t in anime.tags" :key="t">{{ t }}</span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- 空状态 -->
+      <div class="empty" v-else-if="animeList.length === 0">
+        <div class="empty-icon">🌱</div>
+        <p>还没有番剧，点击右上角“导入番剧”开始吧。</p>
+        <button class="btn btn-primary" @click="openAddModal">导入第一部番剧</button>
+      </div>
+      <div class="empty" v-else>
+        <div class="empty-icon">🔍</div>
+        <p>该标签下还没有番剧。</p>
+        <button class="btn btn-ghost" @click="activeTag = ''">查看全部</button>
+      </div>
+
+      <!-- 讨论区 -->
+      <section class="discuss-section">
+        <div class="section-head">
+          <h2>
+            💬 讨论区
+            <span>{{ posts.length }} 条</span>
+          </h2>
+          <button class="btn btn-primary btn-sm" @click="openPostModal">发帖</button>
         </div>
-        <div class="card-meta">
-          ${a.episodes ? `<span>全 ${a.episodes} 集</span>` : ""}
-          ${(a.tags || []).slice(0, 3).map(t => `<span>${escapeHtml(t)}</span>`).join("")}
+
+        <div class="post-list" v-if="posts.length">
+          <div class="post" v-for="post in posts" :key="post.id">
+            <div class="post-head">
+              <div class="avatar">{{ post.author.slice(0, 1).toUpperCase() }}</div>
+              <div class="post-meta">
+                <div class="post-author">{{ post.author }}</div>
+                <div class="post-time">{{ formatTime(post.time) }}</div>
+              </div>
+            </div>
+            <div class="post-content">{{ post.content }}</div>
+            <div class="post-actions">
+              <button @click="toggleReply(post.id)">
+                {{ post.showReply ? '收起回复' : '回复' }} ({{ post.replies.length }})
+              </button>
+            </div>
+
+            <div class="reply-list" v-if="post.showReply">
+              <div class="reply" v-for="reply in post.replies" :key="reply.id">
+                <div class="avatar">{{ reply.author.slice(0, 1).toUpperCase() }}</div>
+                <div class="reply-body">
+                  <span class="reply-author">{{ reply.author }}：</span>
+                  <span class="reply-text">{{ reply.text }}</span>
+                </div>
+              </div>
+              <div class="reply-form">
+                <input
+                  v-model="replyInputs[post.id]"
+                  @keyup.enter="addReply(post)"
+                  placeholder="写下你的回复..."
+                />
+                <button class="btn btn-primary btn-sm" @click="addReply(post)">发送</button>
+              </div>
+            </div>
+          </div>
         </div>
-        ${a.note ? `<div style="font-size:0.82rem;color:var(--muted);line-height:1.5;">${escapeHtml(a.note)}</div>` : ""}
-        <div class="card-actions">
-          <button class="btn btn-ghost btn-sm edit-btn" data-id="${a.id}">编辑</button>
-          <button class="btn btn-danger btn-sm delete-btn" data-id="${a.id}">删除</button>
+        <div class="empty" v-else style="padding:40px 20px;">
+          <p>还没有讨论，来发第一帖吧。</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- 添加番剧模态框 -->
+    <div class="modal-mask" v-if="showAddModal" @click.self="closeAddModal">
+      <div class="modal">
+        <div class="modal-head">
+          <h3>导入番剧</h3>
+          <button class="btn-icon" @click="closeAddModal">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="field">
+            <label>番剧标题 *</label>
+            <input v-model="newAnime.title" type="text" placeholder="例如：葬送的芙莉莲" />
+          </div>
+
+          <div class="field">
+            <label>封面图片</label>
+            <div class="upload-zone" @click="$refs.fileInput.click()">
+              <input ref="fileInput" type="file" accept="image/*" @change="onFileChange" />
+              <div class="up-icon">🖼️</div>
+              <p>点击上传本地图片，或下方粘贴图片链接</p>
+            </div>
+            <input
+              v-model="newAnime.image"
+              type="url"
+              placeholder="或粘贴图片 URL（https://...）"
+              style="margin-top:10px;"
+            />
+            <img v-if="newAnime.image" :src="newAnime.image" class="preview-img" @error="newAnime.image = ''" />
+            <div class="hint">上传的图片会保存在浏览器本地；建议图片不要过大。</div>
+          </div>
+
+          <div class="field">
+            <label>标签（可多选）</label>
+            <div class="tag-picker">
+              <span
+                v-for="tag in tagOptions"
+                :key="tag"
+                class="pick"
+                :class="{ on: newAnime.tags.includes(tag) }"
+                @click="toggleNewTag(tag)"
+              >{{ tag }}</span>
+            </div>
+          </div>
+
+          <button class="btn btn-primary" style="width:100%;" @click="addAnime">保存番剧</button>
         </div>
       </div>
-    `).join("");
-  }
+    </div>
 
-  // ---------- 模态框 ----------
-  function openModal(mode, id) {
-    form.reset();
-    editId.value = "";
-    if (mode === "edit") {
-      const a = animeList.find(x => x.id === id);
-      if (!a) return;
-      modalTitle.textContent = "编辑番剧";
-      editId.value = a.id;
-      titleInput.value = a.title || "";
-      yearInput.value = a.year || "";
-      episodesInput.value = a.episodes || "";
-      statusSelect.value = a.status || "在看";
-      tagsInput.value = (a.tags || []).join(", ");
-      noteInput.value = a.note || "";
-    } else {
-      modalTitle.textContent = "添加番剧";
-    }
-    modalOverlay.classList.add("open");
-    titleInput.focus();
-  }
+    <!-- 发帖模态框 -->
+    <div class="modal-mask" v-if="showPostModal" @click.self="closePostModal">
+      <div class="modal">
+        <div class="modal-head">
+          <h3>发布讨论</h3>
+          <button class="btn-icon" @click="closePostModal">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="field">
+            <label>昵称</label>
+            <input v-model="newPost.author" type="text" placeholder="你的昵称（默认：路人）" />
+          </div>
+          <div class="field">
+            <label>内容</label>
+            <textarea v-model="newPost.content" placeholder="想聊点什么？"></textarea>
+          </div>
+          <button class="btn btn-primary" style="width:100%;" @click="addPost">发布</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
-  function closeModal() {
-    modalOverlay.classList.remove("open");
-    form.reset();
-    editId.value = "";
-  }
+  <script>
+    const { createApp, ref, computed, reactive, onMounted, watch } = Vue;
 
-  // ---------- 事件 ----------
-  document.getElementById("addBtn").addEventListener("click", () => openModal("add"));
-  document.getElementById("cancelBtn").addEventListener("click", closeModal);
+    createApp({
+      setup() {
+        // ===== 数据 =====
+        const animeList = ref([]);
+        const activeTag = ref('');
+        const posts = ref([]);
 
-  modalOverlay.addEventListener("click", e => {
-    if (e.target === modalOverlay) closeModal();
-  });
+        const tagOptions = ['奇幻', '冒险', '恋爱', '搞笑', '日常', '战斗', '治愈', '悬疑', '科幻', '音乐'];
 
-  document.addEventListener("keydown", e => {
-    if (e.key === "Escape" && modalOverlay.classList.contains("open")) closeModal();
-  });
+        const showAddModal = ref(false);
+        const showPostModal = ref(false);
 
-  form.addEventListener("submit", e => {
-    e.preventDefault();
-    const title = titleInput.value.trim();
-    if (!title) return;
+        const newAnime = reactive({ title: '', image: '', tags: [] });
+        const newPost = reactive({ author: '', content: '' });
+        const replyInputs = reactive({});
 
-    const data = {
-      title,
-      year: yearInput.value ? Number(yearInput.value) : null,
-      episodes: episodesInput.value ? Number(episodesInput.value) : null,
-      status: statusSelect.value,
-      tags: tagsInput.value.split(/[,，]/).map(s => s.trim()).filter(Boolean),
-      note: noteInput.value.trim(),
-    };
+        // ===== 计算属性 =====
+        const allTags = computed(() => {
+          const set = new Set();
+          animeList.value.forEach(a => a.tags.forEach(t => set.add(t)));
+          return [...set].sort();
+        });
 
-    if (editId.value) {
-      const idx = animeList.findIndex(a => a.id === editId.value);
-      if (idx !== -1) {
-        animeList[idx] = { ...animeList[idx], ...data };
-      }
-    } else {
-      animeList.unshift({
-        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-        ...data,
-        createdAt: Date.now(),
-      });
-    }
+        const filteredAnime = computed(() => {
+          if (!activeTag.value) return animeList.value;
+          return animeList.value.filter(a => a.tags.includes(activeTag.value));
+        });
 
-    save(animeList);
-    closeModal();
-    render();
-  });
+        function tagCount(tag) {
+          return animeList.value.filter(a => a.tags.includes(tag)).length;
+        }
 
-  grid.addEventListener("click", e => {
-    const editBtn = e.target.closest(".edit-btn");
-    const deleteBtn = e.target.closest(".delete-btn");
+        // ===== 持久化 =====
+        const ANIME_KEY = 'lowell_anime_v1';
+        const POST_KEY = 'lowell_posts_v1';
 
-    if (editBtn) {
-      openModal("edit", editBtn.dataset.id);
-      return;
-    }
+        function saveAnime() {
+          try { localStorage.setItem(ANIME_KEY, JSON.stringify(animeList.value)); }
+          catch (e) { alert('保存失败：图片可能过大，请尝试使用图片链接。'); }
+        }
+        function savePosts() {
+          try { localStorage.setItem(POST_KEY, JSON.stringify(posts.value)); }
+          catch (e) { /* 忽略 */ }
+        }
 
-    if (deleteBtn) {
-      const id = deleteBtn.dataset.id;
-      const a = animeList.find(x => x.id === id);
-      if (!a) return;
-      if (confirm(`确定删除《${a.title}》吗？`)) {
-        animeList = animeList.filter(x => x.id !== id);
-        save(animeList);
-        render();
-      }
-    }
-  });
+        onMounted(() => {
+          try {
+            const a = JSON.parse(localStorage.getItem(ANIME_KEY) || '[]');
+            if (Array.isArray(a)) animeList.value = a;
+            const p = JSON.parse(localStorage.getItem(POST_KEY) || '[]');
+            if (Array.isArray(p)) posts.value = p;
+          } catch (e) { /* 忽略 */ }
+        });
 
-  searchInput.addEventListener("input", () => {
-    keyword = searchInput.value;
-    render();
-  });
+        watch(animeList, saveAnime, { deep: true });
+        watch(posts, savePosts, { deep: true });
 
-  // ---------- 启动 ----------
-  render();
-})();
-</script>
+        // ===== 番剧操作 =====
+        function openAddModal() {
+          newAnime.title = '';
+          newAnime.image = '';
+          newAnime.tags = [];
+          showAddModal.value = true;
+        }
+        function closeAddModal() { showAddModal.value = false; }
+
+        function toggleNewTag(tag) {
+          const i = newAnime.tags.indexOf(tag);
+          if (i > -1) newAnime.tags.splice(i, 1);
+          else newAnime.tags.push(tag);
+        }
+
+        function onFileChange(e) {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          if (file.size > 2 * 1024 * 1024) {
+            alert('图片不能超过 2MB，建议压缩后上传或使用图片链接。');
+            e.target.value = '';
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = (ev) => { newAnime.image = ev.target.result; };
+          reader.readAsDataURL(file);
+        }
+
+        function addAnime() {
+          const title = newAnime.title.trim();
+          if (!title) { alert('请填写番剧标题'); return; }
+          animeList.value.unshift({
+            id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+            title,
+            image: newAnime.image.trim(),
+            tags: [...newAnime.tags],
+          });
+          closeAddModal();
+        }
+
+        // ===== 讨论区操作 =====
+        function openPostModal() {
+          newPost.author = '';
+          newPost.content = '';
+          showPostModal.value = true;
+        }
+        function closePostModal() { showPostModal.value = false; }
+
+        function addPost() {
+          const content = newPost.content.trim();
+          if (!content) { alert('请输入内容'); return; }
+          const author = newPost.author.trim() || '路人';
+          posts.value.unshift({
+            id: Date.now().toString(36),
+            author,
+            content,
+            time: Date.now(),
+            replies: [],
+            showReply: false,
+          });
+          closePostModal();
+        }
+
+        function toggleReply(id) {
+          const p = posts.value.find(x => x.id === id);
+          if (p) p.showReply = !p.showReply;
+        }
+
+        function addReply(post) {
+          const text = (replyInputs[post.id] || '').trim();
+          if (!text) return;
+          post.replies.push({
+            id: Date.now().toString(36),
+            author: '路人',
+            text,
+          });
+          replyInputs[post.id] = '';
+        }
+
+        function formatTime(ts) {
+          const d = new Date(ts);
+          const now = new Date();
+          const diff = (now - d) / 1000;
+          if (diff < 60) return '刚刚';
+          if (diff < 3600) return Math.floor(diff / 60) + ' 分钟前';
+          if (diff < 86400) return Math.floor(diff / 3600) + ' 小时前';
+          return `${d.getMonth() + 1}月${d.getDate()}日`;
+        }
+
+        return {
+          animeList, activeTag, posts,
+          allTags, filteredAnime, tagCount,
+          showAddModal, showPostModal,
+          newAnime, newPost, replyInputs,
+          tagOptions,
+          openAddModal, closeAddModal,
+          toggleNewTag, onFileChange, addAnime,
+          openPostModal, closePostModal, addPost,
+          toggleReply, addReply, formatTime,
+        };
+      },
+    }).mount('#app');
+  </script>
 </body>
 </html>
